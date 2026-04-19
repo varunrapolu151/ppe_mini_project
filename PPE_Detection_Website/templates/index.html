@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI PPE Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- Animated background grid -->
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <div class="nav-logo">
+        <span class="logo-icon"><i class="fa-solid fa-shield-halved"></i></span>
+        <div class="logo-text">
+          <span class="logo-main">AI PPE</span>
+          <span class="logo-sub">DETECTION SYSTEM</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-center">
+      <ul class="nav-tabs">
+        <li><a href="#image-section" class="nav-link active" data-tab="image"><i class="fa-solid fa-image"></i> Image</a></li>
+        <li><a href="#video-section" class="nav-link" data-tab="video"><i class="fa-solid fa-video"></i> Video</a></li>
+        <li><a href="#webcam-section" class="nav-link" data-tab="webcam"><i class="fa-solid fa-camera"></i> Webcam</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <div class="status-badge">
+        <span class="status-dot pulse"></span>
+        <span id="model-status">SYSTEM ONLINE</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+
+    <!-- ===== DASHBOARD CARDS ===== -->
+    <section class="dashboard-cards">
+      <div class="card card-detections">
+        <div class="card-icon"><i class="fa-solid fa-crosshairs"></i></div>
+        <div class="card-info">
+          <span class="card-label">OBJECTS DETECTED</span>
+          <span class="card-value" id="total-detections">0</span>
+        </div>
+        <div class="card-glow"></div>
+      </div>
+
+      <div class="card card-status">
+        <div class="card-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="card-info">
+          <span class="card-label">DETECTION STATUS</span>
+          <span class="card-value status-text" id="det-status">IDLE</span>
+        </div>
+        <div class="card-glow"></div>
+      </div>
+
+      <div class="card card-helmets">
+        <div class="card-icon"><i class="fa-solid fa-hard-hat"></i></div>
+        <div class="card-info">
+          <span class="card-label">HELMETS</span>
+          <span class="card-value" id="helmet-count">0</span>
+        </div>
+        <div class="card-glow orange"></div>
+      </div>
+
+      <div class="card card-vests">
+        <div class="card-icon"><i class="fa-solid fa-vest"></i></div>
+        <div class="card-info">
+          <span class="card-label">SAFETY VESTS</span>
+          <span class="card-value" id="vest-count">0</span>
+        </div>
+        <div class="card-glow green"></div>
+      </div>
+
+      <div class="card card-violations">
+        <div class="card-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="card-info">
+          <span class="card-label">VIOLATIONS</span>
+          <span class="card-value danger" id="violation-count">0</span>
+        </div>
+        <div class="card-glow red"></div>
+      </div>
+    </section>
+
+    <!-- ===== IMAGE DETECTION SECTION ===== -->
+    <section class="detection-section active" id="image-section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fa-solid fa-image"></i>
+          <h2>IMAGE DETECTION</h2>
+        </div>
+        <span class="section-badge">Upload & Analyze</span>
+      </div>
+
+      <div class="detection-grid">
+        <!-- Upload Panel -->
+        <div class="panel upload-panel">
+          <div class="panel-header">INPUT</div>
+          <div class="drop-zone" id="image-drop-zone">
+            <div class="drop-zone-inner">
+              <div class="drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+              <p class="drop-title">DROP IMAGE HERE</p>
+              <p class="drop-sub">or click to browse</p>
+              <p class="drop-formats">PNG · JPG · JPEG · WEBP · BMP</p>
+            </div>
+            <input type="file" id="image-input" accept="image/*" hidden />
+          </div>
+          <div class="preview-wrap" id="image-preview-wrap" style="display:none">
+            <img id="image-preview" src="" alt="Preview" />
+            <button class="btn-clear" id="clear-image"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <button class="btn-detect" id="btn-detect-image" disabled>
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>RUN DETECTION</span>
+            <div class="btn-shine"></div>
+          </button>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel result-panel">
+          <div class="panel-header">OUTPUT</div>
+          <div class="result-placeholder" id="image-result-placeholder">
+            <i class="fa-solid fa-eye-slash"></i>
+            <p>Results will appear here</p>
+          </div>
+          <div class="result-content" id="image-result-content" style="display:none">
+            <img id="result-image" src="" alt="Detection Result" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Detection Labels -->
+      <div class="labels-panel" id="image-labels" style="display:none">
+        <div class="panel-header">DETECTION RESULTS</div>
+        <div class="labels-grid" id="image-labels-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== VIDEO DETECTION SECTION ===== -->
+    <section class="detection-section" id="video-section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fa-solid fa-video"></i>
+          <h2>VIDEO DETECTION</h2>
+        </div>
+        <span class="section-badge">Frame-by-Frame Analysis</span>
+      </div>
+
+      <div class="detection-grid">
+        <div class="panel upload-panel">
+          <div class="panel-header">INPUT</div>
+          <div class="drop-zone" id="video-drop-zone">
+            <div class="drop-zone-inner">
+              <div class="drop-icon"><i class="fa-solid fa-film"></i></div>
+              <p class="drop-title">DROP VIDEO HERE</p>
+              <p class="drop-sub">or click to browse</p>
+              <p class="drop-formats">MP4 · AVI · MOV · MKV · WEBM</p>
+            </div>
+            <input type="file" id="video-input" accept="video/*" hidden />
+          </div>
+          <div class="preview-wrap" id="video-preview-wrap" style="display:none">
+            <video id="video-preview" controls></video>
+            <button class="btn-clear" id="clear-video"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <button class="btn-detect" id="btn-detect-video" disabled>
+            <i class="fa-solid fa-play"></i>
+            <span>PROCESS VIDEO</span>
+            <div class="btn-shine"></div>
+          </button>
+        </div>
+
+        <div class="panel result-panel">
+          <div class="panel-header">OUTPUT</div>
+          <div class="result-placeholder" id="video-result-placeholder">
+            <i class="fa-solid fa-eye-slash"></i>
+            <p>Processed video will appear here</p>
+          </div>
+          <div class="result-content" id="video-result-content" style="display:none">
+            <video id="result-video" controls></video>
+            <a id="video-download-btn" class="btn-download" download>
+              <i class="fa-solid fa-download"></i> Download Processed Video
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="labels-panel" id="video-labels" style="display:none">
+        <div class="panel-header">DETECTION RESULTS</div>
+        <div class="labels-grid" id="video-labels-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== WEBCAM SECTION ===== -->
+    <section class="detection-section" id="webcam-section">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="fa-solid fa-camera"></i>
+          <h2>LIVE WEBCAM DETECTION</h2>
+        </div>
+        <span class="section-badge">Real-Time Monitoring</span>
+      </div>
+
+      <div class="detection-grid webcam-grid">
+        <div class="panel webcam-panel">
+          <div class="panel-header">
+            LIVE FEED
+            <span class="live-badge"><span class="live-dot"></span> LIVE</span>
+          </div>
+          <div class="webcam-wrap">
+            <video id="webcam-feed" autoplay playsinline muted></video>
+            <canvas id="webcam-canvas"></canvas>
+            <div class="webcam-overlay" id="webcam-overlay">
+              <i class="fa-solid fa-camera"></i>
+              <p>Camera not started</p>
+            </div>
+            <div class="scan-line-anim" id="scan-anim" style="display:none"></div>
+          </div>
+          <div class="webcam-controls">
+            <button class="btn-detect" id="btn-start-webcam">
+              <i class="fa-solid fa-play"></i> START CAMERA
+            </button>
+            <button class="btn-secondary" id="btn-capture" disabled>
+              <i class="fa-solid fa-camera"></i> CAPTURE &amp; DETECT
+            </button>
+            <button class="btn-danger" id="btn-stop-webcam" disabled>
+              <i class="fa-solid fa-stop"></i> STOP
+            </button>
+          </div>
+        </div>
+
+        <div class="panel result-panel">
+          <div class="panel-header">CAPTURED RESULT</div>
+          <div class="result-placeholder" id="webcam-result-placeholder">
+            <i class="fa-solid fa-eye-slash"></i>
+            <p>Capture a frame to detect PPE</p>
+          </div>
+          <div class="result-content" id="webcam-result-content" style="display:none">
+            <img id="webcam-result-image" src="" alt="Detection Result" />
+          </div>
+          <div class="labels-panel" id="webcam-labels" style="display:none; margin-top: 12px;">
+            <div class="panel-header">DETECTIONS</div>
+            <div class="labels-grid" id="webcam-labels-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== LOADING OVERLAY ===== -->
+  <div class="loading-overlay" id="loading-overlay" style="display:none">
+    <div class="loader-box">
+      <div class="loader-ring">
+        <div></div><div></div><div></div><div></div>
+      </div>
+      <div class="loader-text">
+        <span id="loader-msg">ANALYZING...</span>
+        <div class="loader-dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="loader-progress">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST NOTIFICATIONS ===== -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
